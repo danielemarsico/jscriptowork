@@ -13,6 +13,8 @@ from the git history.
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-31
+
 ### Added
 
 - `examples/share-folder.js` can encrypt the zip with a password (AES-256, by
