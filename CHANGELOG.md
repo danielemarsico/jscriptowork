@@ -13,6 +13,8 @@ from the git history.
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-31
+
 ### Added
 
 - `test-windows.bat` — double-click to run every suite (window and network tests
