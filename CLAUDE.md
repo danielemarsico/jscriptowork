@@ -164,7 +164,8 @@ on Microsoft's JScript 5.7 under Wine; failures listed in
 proof: Windows has JScript 5.8, and HTA windows and Office are not covered. State
 plainly that a change was tested under Wine and not on Windows. Where Wine is not
 available, update the matching suite and say that it was not executed. CI (`.github/workflows/tests.yml`) runs on a
-`windows-latest` GitHub Actions runner, which does have `cscript.exe`, and
+`windows-latest` and a `windows-2022` GitHub Actions runner (the newer and the
+older JScript engine), which do have `cscript.exe`, and
 invokes `bin\tests\run-tests.bat` directly; it sets `CI=true`, which
 `run-tests.bat` uses to skip the final `pause`, `test-http.js` uses to switch
 to its offline stub (so the job isn't at the mercy of httpbin.org's uptime),
