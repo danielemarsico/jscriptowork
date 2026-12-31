@@ -2,12 +2,18 @@ name: Tests
 
 on:
   push:
-    branches: [main]
+    branches: [main, claude/great-archimedes-1fer1j]
   pull_request:
 
 jobs:
   test:
-    runs-on: windows-latest
+    # Both JScript engines: windows-latest has the one from Windows 11 24H2,
+    # windows-2022 the older one that Windows 10 also has.
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, windows-2022]
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
 

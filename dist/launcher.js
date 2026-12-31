@@ -1872,6 +1872,24 @@ write_binary_file = function(path, bytes) {
     stream.Close();
 };
 
+// Turns the byte array a COM object returns (stream.Read(), responseBody) into an
+// array of integers (0-255). Before Windows 11 24H2 / Server 2025, JScript's
+// VBArray rejects byte arrays ("VBArray expected"), so there the bytes go through
+// hex text instead, which is slower.
+_binary_to_array = function(data) {
+    try { return new VBArray(data).toArray(); } catch (e) {}
+
+    var node = new ActiveXObject("MSXML2.DOMDocument.6.0").createElement("bytes");
+    node.dataType = "bin.hex";
+    node.nodeTypedValue = data;
+    var hex   = node.text;
+    var bytes = [];
+    for (var i = 0; i < hex.length; i += 2) {
+        bytes.push(parseInt(hex.substr(i, 2), 16));
+    }
+    return bytes;
+};
+
 // Reads a binary file and returns an array of integers (0-255).
 read_binary_file = function(path) {
     var stream = new ActiveXObject("ADODB.Stream");
@@ -1879,7 +1897,7 @@ read_binary_file = function(path) {
     stream.Open();
     stream.LoadFromFile(path);
     if (stream.Size === 0) { stream.Close(); return []; }
-    var bytes = new VBArray(stream.Read()).toArray();
+    var bytes = _binary_to_array(stream.Read());
     stream.Close();
     return bytes;
 };
@@ -1992,7 +2010,7 @@ _http_response_bytes = function(request) {
     stream.Write(request.responseBody);
     if (stream.Size === 0) { stream.Close(); return []; }
     stream.Position = 0;
-    var bytes = new VBArray(stream.Read()).toArray();
+    var bytes = _binary_to_array(stream.Read());
     stream.Close();
     return bytes;
 };

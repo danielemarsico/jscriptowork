@@ -374,6 +374,28 @@ describe("read_binary_file", function() {
         assert.deepEqual(read_binary_file(p), [9, 8]);
     });
 
+    it("reads every byte value, 0 and 128-159 included", function() {
+        // Built from hex: write_binary_file() cannot write 128-159 everywhere.
+        var hex = "", expected = [];
+        for (var i = 0; i < 256; i++) {
+            hex += (i < 16 ? "0" : "") + i.toString(16);
+            expected.push(i);
+        }
+        var node = new ActiveXObject("MSXML2.DOMDocument.6.0").createElement("b");
+        node.dataType = "bin.hex";
+        node.text = hex;
+        var p = tmp("allbytes.bin");
+        var stream = new ActiveXObject("ADODB.Stream");
+        stream.Type = 1;
+        stream.Open();
+        stream.Write(node.nodeTypedValue);
+        stream.SaveToFile(p, 2);
+        stream.Close();
+        assert.deepEqual(read_binary_file(p), expected);
+        // The same conversion as used for binary HTTP responses, without a network.
+        assert.deepEqual(_http_response_bytes({ responseBody: node.nodeTypedValue }), expected);
+    });
+
 });
 
 // ---------------------------------------------------------------------------

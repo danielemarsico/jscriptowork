@@ -22,6 +22,9 @@ from the git history.
 
 ### Fixed
 
+- `read_binary_file()` and binary HTTP responses (`http_request_bytes()`) failed
+  with "VBArray expected" on Windows versions before 11 24H2 / Server 2025. CI
+  now also runs the suites on Windows Server 2022, which has the older engine.
 - `examples/share-folder.js`: a folder directly under a drive (`C:\folder`)
   passed `"C:\"` to `tar.exe`, whose closing quote was lost.
 

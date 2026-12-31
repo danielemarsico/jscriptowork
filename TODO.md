@@ -14,13 +14,6 @@ bug is fixed.
 
 ## Testing and tooling
 
-- [ ] **`read_binary_file()` fails on older Windows with "VBArray expected".**
-      Seen on Windows Server 2022 (7 of 40 tests in `test-filesystem.js`); works
-      on Server 2025, which is what CI runs. `new VBArray(stream.Read())` is the
-      cause, so `_http_response_bytes()` in `libs/system.js` is likely affected
-      too. Fix: convert through `bin.hex`, as `read_bytes()` in
-      `examples/share-folder.js` does, and add `windows-2022` to CI.
-
 - [ ] **`do_in_access` cannot open a database outside `CURRENT_FOLDER`.** It
       builds its path as `CURRENT_FOLDER + "/" + database_filename`, so an
       absolute path becomes nonsense and a database anywhere else is
