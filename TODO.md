@@ -51,6 +51,10 @@ Explorer generally cannot open AES zips (7-Zip can).
       tar.exe --version
       ```
 
+      Passed on GitHub's Windows Server 2022, Server 2025 and Windows 11 (ARM)
+      machines, all with bsdtar 3.8.9 (2026-12-31). Still to run on an ordinary
+      PC; older builds may differ, so the script must check on every run.
+
       Printing `hello` with no errors means it works: use `tar.exe` and drop the
       options below. The password is then on tar's command line while it runs.
 
