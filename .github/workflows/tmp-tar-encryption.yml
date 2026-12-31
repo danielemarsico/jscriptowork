@@ -1,0 +1,45 @@
+name: Temporary tar.exe encryption check
+
+# Temporary: answers the first password-protection task in TODO.md, then goes.
+on:
+  push:
+    branches: [claude/great-archimedes-1fer1j]
+    paths: ['.github/workflows/tmp-tar-encryption.yml']
+
+permissions: {}
+
+jobs:
+  check:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2022, windows-2025, windows-11-arm]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 5
+    steps:
+      - name: Try both encryptions
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Continue'
+          $PSNativeCommandUseErrorActionPreference = $false
+          $tar = "$env:SystemRoot\System32\tar.exe"
+          Set-Location $env:RUNNER_TEMP
+          [Environment]::OSVersion.VersionString
+          & $tar --version
+          'hello' | Set-Content enc-test.txt
+          foreach ($e in 'aes256', 'zipcrypt') {
+            "=== $e"
+            & $tar -a -c -f "$e.zip" --options "zip:encryption=$e" --passphrase test123 enc-test.txt 2>&1 | Out-String
+            "create exit: $LASTEXITCODE"
+            if (Test-Path "$e.zip") {
+              $b = [IO.File]::ReadAllBytes("$PWD\$e.zip")
+              "size $($b.Length), flags $($b[6]), method $($b[8] + 256 * $b[9]) (99 = AES)"
+              "right password:"
+              & $tar -xOf "$e.zip" --passphrase test123 enc-test.txt 2>&1 | Out-String
+              "exit: $LASTEXITCODE"
+              "wrong password:"
+              & $tar -xOf "$e.zip" --passphrase wrong enc-test.txt 2>&1 | Out-String
+              "exit: $LASTEXITCODE"
+            }
+          }
+          exit 0
