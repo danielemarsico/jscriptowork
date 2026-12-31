@@ -2,7 +2,7 @@ name: Tests
 
 on:
   push:
-    branches: [main, claude/great-archimedes-1fer1j]
+    branches: [main]
   pull_request:
 
 jobs:
