@@ -31,6 +31,45 @@ project's core promise (README / CLAUDE.md): **a target machine needs nothing
 but Windows** — no Node.js, no npm, at *run* time. Where a task relaxes that, it
 says so and confines the relaxation to build/maintainer time.
 
+### Password-protected uploads in `share-folder.js`
+
+Goal: an optional password, set by the user on the console, that encrypts the
+zip before it is uploaded. Proposed behaviour: ask twice, hide the input
+(through PowerShell; WSH cannot), an empty password uploads unencrypted as now,
+never put the password in the link or QR code, and stop without uploading if
+encryption fails. File names inside an encrypted zip stay readable, and Windows
+Explorer generally cannot open AES zips (7-Zip can).
+
+- [ ] **First: test whether Windows' own `tar.exe` can write AES-256 zips.** It
+      works with bsdtar 3.7.2 on Linux; Microsoft's build may lack it. In `cmd`:
+
+      ```bat
+      cd /d %TEMP%
+      echo hello > enc-test.txt
+      tar.exe -a -c -f enc-test.zip --options zip:encryption=aes256 --passphrase test123 enc-test.txt
+      tar.exe -xOf enc-test.zip --passphrase test123 enc-test.txt
+      tar.exe --version
+      ```
+
+      Printing `hello` with no errors means it works: use `tar.exe` and drop the
+      options below. The password is then on tar's command line while it runs.
+
+If the test fails, do **one** of these:
+
+- [ ] **Option 1 (preferred): PowerShell writes the AES-256 zip** with .NET's
+      own encryption. Nothing to install, a standard zip, and no password on a
+      command line. More code to write and test; some company PCs restrict
+      PowerShell.
+- [ ] **Option 2: 7-Zip, when installed.** Least code, and `.7z` can hide the
+      file names too, but it breaks the "nothing but Windows" promise.
+- [ ] **Option 3: upload a web page that decrypts itself.** The recipient needs
+      only a browser, so it is the best fit for phones scanning the QR code. The
+      most work. Check first that Litterbox opens an uploaded page in the
+      browser instead of downloading it or showing it as text.
+- [ ] **Option 4 (not recommended): ZipCrypto through `tar.exe`**
+      (`zip:encryption=zipcrypt`). Opens in Explorer, but is easy to crack, so
+      it is unsuitable for a public link. Also untested on Windows.
+
 ### Website
 
 - [ ] **Ko-fi donate button on the landing page.**
