@@ -46,9 +46,16 @@ jobs:
       - name: Minify the bundle
         run: node tools/minify.mjs
 
-      - name: Run a suite through the minified bundle
+      # polyfills as well as core: its flat() tests catch a minifier that breaks
+      # named function expressions. `if errorlevel` because cmd only reports the
+      # last command's exit code.
+      - name: Run suites through the minified bundle
         shell: cmd
-        run: cscript.exe //nologo dist\launcher.min.js bin\tests\test-core.js
+        run: |
+          cscript.exe //nologo dist\launcher.min.js bin\tests\test-core.js
+          if errorlevel 1 exit /b 1
+          cscript.exe //nologo dist\launcher.min.js bin\tests\test-polyfills.js
+          if errorlevel 1 exit /b 1
 
       - name: Minified bundle produces identical output to the plain one
         shell: cmd

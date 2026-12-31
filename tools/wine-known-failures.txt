@@ -1,0 +1,18 @@
+# Tests that fail under Wine (tools/test-wine.sh). One per line: suite|test name
+# Believed to be gaps in Wine rather than bugs here; not confirmed on Windows.
+filesystem|creates a file that did not exist
+filesystem|can write an empty byte array
+filesystem|returns an array
+filesystem|returns empty array for an empty binary file
+filesystem|round-trips ASCII byte values (0-127)
+filesystem|round-trips high byte values (160-255)
+filesystem|round-trips a short known sequence
+filesystem|length of read matches bytes written
+filesystem|each byte value is preserved individually
+filesystem|overwrites a binary file on second write
+win|captures stdout
+win|captures stderr separately from stdout
+win|folds stderr into stdout with merge
+win|captures output larger than a pipe buffer
+win|keeps quoted paths in the command intact
+win|terminates a process this test started

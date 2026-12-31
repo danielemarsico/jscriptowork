@@ -50,6 +50,27 @@ through the minified bundle on a `windows-latest` runner.
 recreates `dist/` on every run, so the file is transient by construction. It is
 generated on demand and attached to GitHub releases.
 
+## test-wine.sh
+
+Runs the test suites on Linux, using Microsoft's own `cscript.exe` (JScript 5.7)
+under Wine:
+
+```bash
+tools/test-wine.sh               # every suite, plus the minified bundle
+tools/test-wine.sh core csv      # only these suites
+```
+
+Needs `wine` (32-bit), `winetricks` and `xvfb-run`. The first run creates its own
+Wine environment in `~/.cache/jscriptowork-wine` and downloads Windows Script 5.7
+through winetricks. Suites run in parallel, in a temporary copy of the project.
+The minified bundle is tested only if `npm install` was run in `tools/`.
+
+Tests that fail only under Wine are listed in `wine-known-failures.txt`. They are
+reported, but only other failures make the script exit non-zero.
+
+This is a quick check, not a replacement for CI: Windows has JScript 5.8, and
+windows (HTA) and Office are not tested here.
+
 ## changelog-notes.mjs
 
 Extracts one version's section from `CHANGELOG.md`, for use as GitHub release

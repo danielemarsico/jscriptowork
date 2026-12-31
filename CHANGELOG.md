@@ -15,6 +15,14 @@ from the git history.
 
 ### Fixed
 
+- The minified bundle was broken under JScript: `flat()` returned wrong results
+  and minitest reported "0 / 0" tests. `tools/minify.mjs` now sets terser's
+  `ie8` option, and CI and the release job also run `test-polyfills.js` through
+  the minified bundle.
+- `parse_date` (`libs/system.js`) returned wrong dates for days and months `08`
+  and `09` (read as octal), and for some dates when run at the end of a month.
+- A test run that records no tests at all now prints `NO TESTS RAN` and exits
+  with 1 instead of counting as a success. `_test.exit_code(counts)` is new.
 - CI was red on `main` from two pre-existing test problems, now fixed:
   - Three stray `bin/mydata-*.txt` report files had been committed by
     accident, so `test-helpers.js`'s `write_report_to_file` test found four
@@ -28,6 +36,8 @@ from the git history.
 
 ### Added
 
+- `tools/test-wine.sh` — runs the test suites on Linux with Microsoft's
+  `cscript.exe` under Wine.
 - `bin/tests/test-office.js` — an **opt-in** suite for the Office COM wrappers
   (`do_in_excel`, `do_in_word`, `do_in_access`), which until now were only
   checked for existence. Everything skips unless `JSW_TEST_OFFICE=1` is set,

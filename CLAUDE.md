@@ -132,7 +132,8 @@ describe("thing", function() {
 });
 
 _test.summary();               // required at the end of every suite
-_test.summary({ exit: true }); // also sets the process exit code (0/1) — every
+_test.summary({ exit: true }); // also sets the process exit code (0/1; 1 too when
+                                // no test ran at all) — every
                                 // suite in bin/tests/ uses this form so a
                                 // runner (run-tests.bat, CI) can detect failure
 ```
@@ -154,10 +155,12 @@ Or a single suite:
 cscript.exe bin\launcher.js bin\tests\test-core.js
 ```
 
-**Tests cannot be run from Linux/macOS** — there is no `cscript.exe` outside
-Windows. When you change library code on a non-Windows machine, write or
-update the matching suite and state plainly that the suite was not executed;
-do not claim tests pass. CI (`.github/workflows/tests.yml`) runs on a
+**On Linux, run `tools/test-wine.sh`** (see `tools/README.md`). It runs the suites
+on Microsoft's JScript 5.7 under Wine; failures listed in
+`tools/wine-known-failures.txt` are expected there. It is a quick check, not
+proof: Windows has JScript 5.8, and HTA windows and Office are not covered. State
+plainly that a change was tested under Wine and not on Windows. Where Wine is not
+available, update the matching suite and say that it was not executed. CI (`.github/workflows/tests.yml`) runs on a
 `windows-latest` GitHub Actions runner, which does have `cscript.exe`, and
 invokes `bin\tests\run-tests.bat` directly; it sets `CI=true`, which
 `run-tests.bat` uses to skip the final `pause`, `test-http.js` uses to switch

@@ -207,13 +207,14 @@ parse_date = function(ds,format){
 
 	if(format == 'DD/MM/YYYY' ){
 
-		var day   = ds.substring(0,2);
-		var month = ds.substring(3,5);
-		var year  = ds.substring(6,10);
+		// Radix 10 is required: JScript reads "08" and "09" as octal, i.e. 0.
+		var day   = parseInt(ds.substring(0,2), 10);
+		var month = parseInt(ds.substring(3,5), 10);
+		var year  = parseInt(ds.substring(6,10), 10);
 
-		d.setFullYear(year);
-		d.setMonth(parseInt(month)-1);
-		d.setDate(parseInt(day))
+		// All three at once: set one by one, an intermediate date that does not
+		// exist (today is the 31st, target month has 30 days) rolls over.
+		d.setFullYear(year, month - 1, day);
 		return d;
 		//return (""+d.getFullYear())+"/"+("0"+(d.getMonth()+1)).slice(-2)+"/"+("0"+(d.getDate())).slice(-2);
 

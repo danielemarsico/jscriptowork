@@ -75,6 +75,28 @@ describe("parse_date", function() {
         assert.equal(d.getFullYear(), 2021);
     });
 
+    it("reads 08 and 09 as decimal, not octal", function() {
+        assert.equal(format_date(parse_date("08/09/2021", "DD/MM/YYYY"), "YYYY/MM/DD"), "2021/09/08");
+        assert.equal(format_date(parse_date("09/08/2021", "DD/MM/YYYY"), "YYYY/MM/DD"), "2021/08/09");
+    });
+
+    it("does not depend on today's date", function() {
+        // Pretend today is the 31st, then 29 February: both used to roll over.
+        var RealDate = Date;
+        var today, a, b;
+        try {
+            Date = function() { return today; };
+            today = new RealDate(2026, 11, 31, 12);
+            a = parse_date("25/11/2021", "DD/MM/YYYY");
+            today = new RealDate(2024, 1, 29, 12);
+            b = parse_date("10/02/2021", "DD/MM/YYYY");
+        } finally {
+            Date = RealDate;
+        }
+        assert.equal(format_date(a, "YYYY/MM/DD"), "2021/11/25");
+        assert.equal(format_date(b, "YYYY/MM/DD"), "2021/02/10");
+    });
+
     it("round-trips with format_date", function() {
         var d = parse_date("02/01/2020", "DD/MM/YYYY");
         assert.equal(format_date(d, "YYYY/MM/DD"), "2020/01/02");

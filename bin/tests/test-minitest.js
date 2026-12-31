@@ -29,6 +29,7 @@ describe("minitest - public surface", function() {
         assert.equal(typeof _test.skip,     "function");
         assert.equal(typeof _test.summary,  "function");
         assert.equal(typeof _test.counts,   "function");
+        assert.equal(typeof _test.exit_code, "function");
     });
 
     it("exposes every assert helper", function() {
@@ -283,6 +284,19 @@ describe("minitest - runner", function() {
         var before = _test.counts().skipped;
         _test.skip("(skip counter probe)", "intentional, part of test-minitest");
         assert.equal(_test.counts().skipped, before + 1);
+    });
+
+    it("exit_code() is 0 when tests passed or were only skipped", function() {
+        assert.equal(_test.exit_code({ passed: 3, failed: 0, skipped: 0 }), 0);
+        assert.equal(_test.exit_code({ passed: 0, failed: 0, skipped: 2 }), 0);
+    });
+
+    it("exit_code() is 1 when a test failed", function() {
+        assert.equal(_test.exit_code({ passed: 3, failed: 1, skipped: 0 }), 1);
+    });
+
+    it("exit_code() is 1 when nothing ran", function() {
+        assert.equal(_test.exit_code({ passed: 0, failed: 0, skipped: 0 }), 1);
     });
 
     it("no test has failed in this suite so far", function() {

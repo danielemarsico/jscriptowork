@@ -52,7 +52,11 @@ jobs:
         shell: cmd
         run: |
           cscript.exe //nologo dist\launcher.js bin\tests\test-core.js
+          if errorlevel 1 exit /b 1
           cscript.exe //nologo dist\launcher.min.js bin\tests\test-core.js
+          if errorlevel 1 exit /b 1
+          cscript.exe //nologo dist\launcher.min.js bin\tests\test-polyfills.js
+          if errorlevel 1 exit /b 1
 
       # Node, not PowerShell: the extractor is a plain script that can be run
       # and tested off Windows (bin/tests has no reach here - there is no

@@ -62,15 +62,25 @@ _test = (function() {
         _print('  SKIP  ' + name + (reason ? ' (' + reason + ')' : ''));
     };
 
-    // options.exit (default false): when true, calls WScript.Quit(1) if any
-    // test failed (0 otherwise). Off by default so running a suite does not
+    // Process exit code for a set of counters: 1 if anything failed, and also if
+    // nothing was recorded at all - a run with no tests proves nothing, and has
+    // hidden a broken bundle before. A suite that only skips is fine.
+    api.exit_code = function(counts) {
+        if (counts.failed > 0) { return 1; }
+        return (counts.passed + counts.skipped) > 0 ? 0 : 1;
+    };
+
+    // options.exit (default false): when true, calls WScript.Quit() with
+    // exit_code() of this run. Off by default so running a suite does not
     // tear down a host that expects to keep going after summary() returns;
     // pass { exit: true } from a suite that a CI runner invokes standalone.
     api.summary = function(options) {
         var total = passed + failed;
         _print('');
         _print('=====================================');
-        if (failed === 0) {
+        if (total + skipped === 0) {
+            _print('  NO TESTS RAN');
+        } else if (failed === 0) {
             _print('  ALL TESTS PASSED: ' + passed + ' / ' + total);
         } else {
             _print('  PASSED : ' + passed + ' / ' + total);
@@ -81,7 +91,7 @@ _test = (function() {
         }
         _print('=====================================');
         if (options && options.exit) {
-            WScript.Quit(failed === 0 ? 0 : 1);
+            WScript.Quit(api.exit_code(api.counts()));
         }
     };
 

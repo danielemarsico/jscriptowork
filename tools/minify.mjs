@@ -16,6 +16,11 @@
 //   ecma: 5                  never emit ES6 (arrows, shorthand, `let`) - all of
 //                            it is a *parse* error in JScript, which takes down
 //                            the whole file, not just the offending line.
+//   ie8: true                JScript leaks a named function expression's name into
+//                            the enclosing scope. Without this, terser may reuse
+//                            that name for an outer variable, which the leak then
+//                            overwrites: flat() returned wrong results and
+//                            minitest counted 0 tests.
 //   mangle.toplevel: false   the bundle's public API is its top-level names.
 //                            `foo = function(){}` globals and `function foo(){}`
 //                            declarations are what user scripts call after the
@@ -137,6 +142,7 @@ async function main() {
 
     const result = await minify(source, {
         ecma: 5,
+        ie8: true,
         toplevel: false,
         compress: {
             ecma: 5,
