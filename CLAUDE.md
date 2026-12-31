@@ -149,6 +149,9 @@ Run everything from a Windows shell:
 bin\tests\run-tests.bat
 ```
 
+Or double-click `test-windows.bat`: every suite including the window and network
+tests, on a temporary copy, with a report in `test-results-windows.txt`.
+
 Or a single suite:
 
 ```bat

@@ -13,6 +13,12 @@ from the git history.
 
 ## [Unreleased]
 
+### Added
+
+- `test-windows.bat` — double-click to run every suite (window and network tests
+  included), the minified bundle if present, and the examples on a Windows PC.
+  Works on a temporary copy and writes `test-results-windows.txt`.
+
 ## [1.0.0] - 2026-12-31
 
 First tagged release. Download `jscriptowork-v1.0.0.zip` for the library and

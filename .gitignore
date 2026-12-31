@@ -16,3 +16,6 @@ release/
 # just wrote.
 bin/mydata-*.txt
 bin/consistency_analysis_report-*.txt
+
+# Report written by test-windows.bat.
+test-results-windows.txt
