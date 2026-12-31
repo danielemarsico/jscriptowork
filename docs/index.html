@@ -38,6 +38,9 @@
 
 * { box-sizing: border-box; }
 
+/* Without this, a class that sets display (.kofi) overrides the attribute. */
+[hidden] { display: none !important; }
+
 html { -webkit-text-size-adjust: 100%; }
 
 body {
@@ -195,7 +198,7 @@ header.site nav {
 
 /* ---------- sections ---------- */
 
-section { padding: 34px 0; }
+section.wrap { padding-top: 34px; padding-bottom: 34px; }
 
 h2 {
     font-size: 1.45rem;
@@ -373,13 +376,16 @@ load("polyfills");  // Object, Number, Math, Date, Function
 load("console");    // console.log / warn / error
 load("system");     // files, stdin/stdout, HTTP
 
-var users = JSON.parse(http_get("https://example.com/api/users"));
+http_request("https://example.com/api/users", "GET", function(body, status) {
+    if (status !== 200) { console.error("HTTP " + status); return; }
 
-users
-    .filter(function(u) { return u.active; })
-    .forEach(function(u) { console.log(u.name); });
+    var names = JSON.parse(body)
+        .filter(function(u) { return u.active; })
+        .map(function(u) { return u.name; });
 
-write_text_to_file("C:\\temp\\report.txt", "done");</code></pre>
+    console.log(names.join(", "));
+    write_text_to_file(names.join("\r\n"), "users.txt");
+});</code></pre>
 
         <h3>One file to deploy</h3>
         <p>
@@ -413,6 +419,7 @@ dist\launcher.bat yourscript.js</code></pre>
                     <tr><td><code>win.js</code></td><td>Registry read/write, process listing and killing over WMI, command execution with captured output</td></tr>
                     <tr><td><code>crypto.js</code></td><td><code>sha256</code>, <code>sha256_bytes</code>, <code>hmac_sha256</code></td></tr>
                     <tr><td><code>base64.js</code></td><td><code>base64_encode</code> / <code>decode</code>, over strings and over raw file bytes</td></tr>
+                    <tr><td><code>qrcode.js</code></td><td><code>qr_encode</code> plus ASCII, HTML and SVG renderers, with no network needed</td></tr>
                     <tr><td><code>ui.js</code></td><td><code>open_hta()</code>: native Windows GUI windows via <code>mshta.exe</code>, with live progress streaming</td></tr>
                     <tr><td><code>minimist.js</code></td><td>Command-line argument parsing (vendored)</td></tr>
                     <tr><td><code>minitest.js</code></td><td><code>describe</code> / <code>it</code> / <code>assert</code> / <code>skip</code> — the test framework the project tests itself with</td></tr>
