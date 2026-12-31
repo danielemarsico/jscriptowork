@@ -131,9 +131,9 @@ from the git history.
   can't be broken by a third-party outage. Hero, "what it is", quick start, the
   library table, the can't-be-polyfilled table, and links to the README,
   CHANGELOG, latest release and repo. Responsive, and light/dark through
-  `prefers-color-scheme`. `.github/workflows/pages.yml` publishes it on every
-  push to `main` that changes `docs/`, after one manual step nothing in the repo
-  can do: Settings → Pages → Source → "GitHub Actions". The Ko-fi link is present but `hidden` until the repo owner supplies a handle.
+  `prefers-color-scheme`. GitHub Pages serves it from `main` / `/docs`, so a
+  push that changes `docs/` republishes it. The Ko-fi link is present but
+  `hidden` until the repo owner supplies a handle.
 - `libs/console.js` — the `console` shim, split out of `polyfills.js` so it can
   be loaded on its own (`load("console")`). It now writes through `log()` when
   one exists, falling back to `WScript.Echo`, which makes it work inside an HTA
