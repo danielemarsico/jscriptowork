@@ -13,6 +13,18 @@ from the git history.
 
 ## [Unreleased]
 
+### Added
+
+- `examples/share-folder.js` can encrypt the zip with a password (AES-256, by
+  Windows' own `tar.exe`). The password is hidden while typed, and nothing is
+  uploaded unless every file with contents is encrypted. File names stay
+  readable, and opening the zip takes 7-Zip or similar.
+
+### Fixed
+
+- `examples/share-folder.js`: a folder directly under a drive (`C:\folder`)
+  passed `"C:\"` to `tar.exe`, whose closing quote was lost.
+
 ## [1.1.0] - 2026-12-31
 
 ### Added

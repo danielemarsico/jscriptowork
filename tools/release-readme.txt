@@ -17,7 +17,7 @@ Each example works on its own: copy its .js and .bat anywhere.
   json-encode-decode     JSON, including a download from a test website
   base64-encode-decode   base64 for text and files
   share-folder           zips a folder and uploads it to a PUBLIC website;
-                         asks you to type "yes" first
+                         asks for an optional password, and for a "yes" first
 
 
 RUN YOUR OWN SCRIPT
