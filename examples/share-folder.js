@@ -216,6 +216,19 @@ function ask_password() {
     }
 }
 
+// Reads `count` bytes from a binary stream as an array of numbers. They go
+// through hex text because older versions of Windows refuse to turn them into an
+// array directly ("VBArray expected").
+function read_bytes(stream, count) {
+    var node = new ActiveXObject("MSXML2.DOMDocument.6.0").createElement("bytes");
+    node.dataType = "bin.hex";
+    node.nodeTypedValue = stream.Read(count);
+    var hex   = node.text;
+    var bytes = [];
+    for (var i = 0; i < hex.length; i += 2) { bytes.push(parseInt(hex.substr(i, 2), 16)); }
+    return bytes;
+}
+
 function little_endian(bytes, offset, count) {
     var value = 0;
     for (var i = count - 1; i >= 0; i--) { value = value * 256 + bytes[offset + i]; }
@@ -235,7 +248,7 @@ function zip_is_encrypted(zipPath) {
         // tar writes no zip comment, so the end record is the last 22 bytes.
         if (stream.Size < 22) { return false; }
         stream.Position = stream.Size - 22;
-        var end = new VBArray(stream.Read(22)).toArray();
+        var end = read_bytes(stream, 22);
         if (little_endian(end, 0, 4) !== 0x06054B50) { return false; }
 
         var count  = little_endian(end, 10, 2);
@@ -245,7 +258,7 @@ function zip_is_encrypted(zipPath) {
         if (count === 0 || count === 0xFFFF || offset + size > stream.Size) { return false; }
 
         stream.Position = offset;
-        var dir = new VBArray(stream.Read(size)).toArray();
+        var dir = read_bytes(stream, size);
         var at  = 0;
         for (var i = 0; i < count; i++) {
             if (at + 46 > dir.length || little_endian(dir, at, 4) !== 0x02014B50) { return false; }

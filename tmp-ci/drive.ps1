@@ -13,7 +13,7 @@ public static class C {
  [DllImport("kernel32")] static extern bool GetConsoleScreenBufferInfo(IntPtr h,out I i);
  static IntPtr Open(string n){ return CreateFileW(n,0xC0000000,3,IntPtr.Zero,3,0,IntPtr.Zero); }
  public static void Type(string s){ var h=Open("CONIN$"); foreach(char c in s){ var r=new R[2]; for(int i=0;i<2;i++){ r[i].T=1; r[i].Down=1-i; r[i].Rep=1; r[i].VK=(ushort)(c=='\r'?13:0); r[i].Ch=c; } uint w; WriteConsoleInputW(h,r,2,out w);} }
- public static string Screen(){ var h=Open("CONOUT$"); I i; GetConsoleScreenBufferInfo(h,out i); var o=new StringBuilder(); for(int y=0;y<=i.CY;y++){ var b=new StringBuilder(i.W+1); uint r; ReadConsoleOutputCharacterW(h,b,(uint)i.W,(uint)(y<<16),out r); o.AppendLine(b.ToString().TrimEnd()); } return o.ToString(); }
+ public static string Screen(){ var h=Open("CONOUT$"); I i; GetConsoleScreenBufferInfo(h,out i); var o=new StringBuilder(); for(int y=0;y<=i.CY;y++){ var b=new StringBuilder(i.W+1); uint r; ReadConsoleOutputCharacterW(h,b,(uint)i.W,(uint)(y<<16),out r); o.AppendLine(b.ToString(0,Math.Min((int)r,b.Length)).TrimEnd()); } return o.ToString(); }
 }
 "@
 $steps = Get-Content $AnswersFile -Raw | ConvertFrom-Json
@@ -25,5 +25,5 @@ foreach ($st in $steps) {
   Start-Sleep 2; [C]::Type($st.type + "`r")
 }
 for ($n=0; $n -lt 50; $n++) { $s2=[C]::Screen(); if ($s2 -match '(?m)^SCRIPT-ENDED') { break }; Start-Sleep -Milliseconds 300 }
-"attached: $ok`n$s2`n" + $(if ($s -match 'HARNESS') { $s }) | Set-Content $Out
+"attached: $ok`n$s2`n" + $(if ($s -match 'HARNESS.*') { $Matches[0] }) | Set-Content $Out
 taskkill /f /t /pid $p.Id | Out-Null

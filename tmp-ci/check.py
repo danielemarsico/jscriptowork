@@ -1,7 +1,8 @@
-import os,sys,zipfile,subprocess
+import os,sys,pyzipper
 z=sys.argv[1]; pw=os.environ.get('JP','')
-for i in zipfile.ZipFile(z).infolist(): print('  ',i.filename,'flags',i.flag_bits,'method',i.compress_type,'size',i.file_size)
-S=r'C:\Program Files\7-Zip\7z.exe'
-for label,p in (('right',pw),('wrong','nope')):
-    r=subprocess.run([S,'t','-p'+p,z],capture_output=True,text=True,stdin=subprocess.DEVNULL)
-    print('  7-Zip,',label,'password: exit',r.returncode)
+def tryall(p):
+    a=pyzipper.AESZipFile(z); a.setpassword(p.encode() or None)
+    try: return {i.filename:a.read(i) for i in a.infolist() if not i.filename.endswith('/')}
+    except Exception as e: return repr(e)[:90]
+for i in pyzipper.AESZipFile(z).infolist(): print('  ',i.filename,'encrypted',bool(i.flag_bits&1),'size',i.file_size)
+print('   right:',tryall(pw)); print('   wrong:',tryall('nope'))

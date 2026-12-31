@@ -1,5 +1,5 @@
 $ErrorActionPreference='Continue'; $PSNativeCommandUseErrorActionPreference=$false
-$repo=(Get-Location).Path; $w='C:\w'; mkdir $w -Force | Out-Null
+pip install -q pyzipper 2>&1 | Out-Null; $repo=(Get-Location).Path; $w='C:\w'; mkdir $w -Force | Out-Null
 $odd='C:\w\a & b 100% x!y (z)'; mkdir "$odd\sub" -Force | Out-Null
 'top secret' | Set-Content "$odd\one.txt"; 'more' | Set-Content "$odd\sub\two.txt"; New-Item "$odd\empty.txt" -Force | Out-Null
 mkdir C:\rootdir -Force | Out-Null; 'root' | Set-Content C:\rootdir\r.txt
@@ -34,4 +34,6 @@ $tar="$env:SystemRoot\System32\tar.exe"
 & $tar -acf C:\w\plain.zip -C C:\ rootdir; & $tar -acf C:\w\weak.zip --options zip:encryption=zipcrypt --passphrase x -C C:\ rootdir; & $tar -acf C:\w\aes.zip --options zip:encryption=aes256 --passphrase x -C C:\ rootdir
 $src+"`r`nvar z=['plain','weak','aes'];for(var i=0;i<3;i++){log(z[i]+': '+zip_is_encrypted('C:\\w\\'+z[i]+'.zip'));}" | Set-Content C:\w\v.js
 cscript //nologo bin\launcher.js C:\w\v.js
+"################ library suites"
+foreach($t in 'filesystem','system','base64'){ "== $t"; cscript //nologo bin\launcher.js bin\tests\test-$t.js 2>&1 | Select-String 'FAIL|PASSED|passed|error|VBArray' }
 exit 0
