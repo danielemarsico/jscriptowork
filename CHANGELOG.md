@@ -19,6 +19,12 @@ from the git history.
   included), the minified bundle if present, and the examples on a Windows PC.
   Works on a temporary copy and writes `test-results-windows.txt`.
 
+### Changed
+
+- `examples/share-folder.js` uploads to Litterbox (`litterbox.catbox.moe`)
+  instead of `0x0.st`, which no longer accepts uploads. Links now last 72 hours;
+  set `EXPIRES_IN` to `1h`, `12h` or `24h` for less.
+
 ## [1.0.0] - 2026-12-31
 
 First tagged release. Download `jscriptowork-v1.0.0.zip` for the library and

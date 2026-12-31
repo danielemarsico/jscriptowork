@@ -3,12 +3,12 @@
 // ===========================================================================
 //  READ THIS FIRST: the upload is PUBLIC and TEMPORARY.
 //
-//  The zip is sent to https://0x0.st, an anonymous, no-signup file host. That
-//  means:
+//  The zip is sent to Litterbox (https://litterbox.catbox.moe), an anonymous,
+//  no-signup file host. That means:
 //    * anyone who has (or guesses) the URL can download the file - there is no
 //      password, no login, no access control of any kind;
-//    * the file expires on its own, sooner the larger it is (roughly 30 days
-//      for a small one, days for a large one), and can disappear at any time;
+//    * the file expires on its own after EXPIRES_IN (72 hours as shipped, the
+//      longest the host offers), and can disappear at any time;
 //    * you are handing your data to a third party you do not control.
 //
 //  Never point this at anything confidential. The script asks for explicit
@@ -44,8 +44,11 @@ load("win");
 load("qrcode");
 load("ui");
 
-var UPLOAD_URL   = "https://0x0.st";        // anonymous, no signup, expiring
-var FIELD_NAME   = "file";                  // 0x0.st's form field
+// Litterbox: anonymous, no signup, expiring. It answers with the bare URL.
+var UPLOAD_URL   = "https://litterbox.catbox.moe/resources/internals/api.php";
+var FILE_FIELD   = "fileToUpload";
+var EXPIRES_IN   = "72h";                   // 1h, 12h, 24h or 72h
+var FORM_FIELDS  = { reqtype: "fileupload", time: EXPIRES_IN };
 var USER_AGENT   = "jscriptowork/1.0 (+https://github.com/danielemarsico/jscriptowork)";
 var MAX_MEGABYTES = 100;                    // refuse anything sillier than this
 
@@ -138,14 +141,23 @@ function file_as_binary_stream(path) {
     return s;
 }
 
-function upload_file(url, path, fieldName) {
+// `fields` holds the plain form fields to send before the file. Names and values
+// must be ASCII without quotes or line breaks: they are written as they are.
+function upload_file(url, path, fileField, fields) {
     var boundary = "----jscriptowork" + (new Date()).getTime();
     var name     = fso().GetFile(path).Name;
 
-    var head = "--" + boundary + "\r\n" +
-               'Content-Disposition: form-data; name="' + fieldName +
-               '"; filename="' + name + '"' + "\r\n" +
-               "Content-Type: application/zip\r\n\r\n";
+    var head = "";
+    for (var key in fields) {
+        if (!fields.hasOwnProperty(key)) { continue; }
+        head += "--" + boundary + "\r\n" +
+                'Content-Disposition: form-data; name="' + key + '"' + "\r\n\r\n" +
+                fields[key] + "\r\n";
+    }
+    head += "--" + boundary + "\r\n" +
+            'Content-Disposition: form-data; name="' + fileField +
+            '"; filename="' + name + '"' + "\r\n" +
+            "Content-Type: application/zip\r\n\r\n";
     var tail = "\r\n--" + boundary + "--\r\n";
 
     var headStream = null, fileStream = null, tailStream = null, body = null;
@@ -232,7 +244,7 @@ log("About to upload to " + UPLOAD_URL + ".");
 log("");
 log("  The file becomes PUBLIC: anyone with the link can download it.");
 log("  There is no password and no way to un-share it.");
-log("  It expires on its own, sooner the larger it is.");
+log("  It expires on its own after " + EXPIRES_IN + ".");
 log("");
 
 var answer = ask("Type 'yes' to upload, anything else to stop: ");
@@ -245,7 +257,7 @@ log("Uploading " + human_size(zipSize) + "...");
 
 var response;
 try {
-    response = upload_file(UPLOAD_URL, zipPath, FIELD_NAME);
+    response = upload_file(UPLOAD_URL, zipPath, FILE_FIELD, FORM_FIELDS);
 } catch (e) {
     log("Upload failed: " + e.message);
     delete_file(zipPath);
