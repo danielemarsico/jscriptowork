@@ -246,12 +246,16 @@ Versioning convention: **`vMAJOR.MINOR.PATCH`** git tags (semver, `v` prefix).
 3. Tag and push: `git tag vX.Y.Z && git push origin vX.Y.Z`.
 
 The tag push triggers `.github/workflows/release.yml` on a `windows-latest`
-runner: it runs the full suite, rebuilds `dist/`, minifies, smoke-tests both
-bundles under `cscript.exe`, reads the release notes out of the CHANGELOG
+runner: it runs the full suite, builds the release files with
+`tools/package-release.mjs`, smoke-tests both bundles and the examples that need
+no window or input, reads the release notes out of the CHANGELOG
 (`node tools/changelog-notes.mjs`, which **fails the release** if the version
 has no section — that is what keeps the CHANGELOG from falling behind), and
-creates the GitHub Release with three assets: `launcher.js`,
-`launcher.min.js`, `launcher.bat`.
+creates the GitHub Release with three assets: `jscriptowork-vX.Y.Z.zip`
+(minified launcher plus compiled, minified examples), `launcher.min.js` and
+`launcher.js`. Run the workflow by hand first for a dry run that publishes
+nothing. A new example must be listed in `EXAMPLES` in
+`tools/package-release.mjs`, and in `tools/release-readme.txt`.
 
 ## Conventions for changes
 

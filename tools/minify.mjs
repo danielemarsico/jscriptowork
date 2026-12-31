@@ -161,11 +161,12 @@ async function main() {
         },
         format: {
             ecma: 5,
-            comments: false,
+            // Third-party licence notices have to stay in what we distribute.
+            comments: /@license/,
             quote_keys: true,
             ascii_only: true,
-            preamble: "// jscriptowork bundled launcher (minified by tools/minify.mjs).\n" +
-                      "// Generated - do not edit. Source: dist/launcher.js, itself built from libs/.",
+            preamble: "// jscriptowork (minified by tools/minify.mjs) - generated, do not edit.\n" +
+                      "// https://github.com/danielemarsico/jscriptowork",
         },
     });
 

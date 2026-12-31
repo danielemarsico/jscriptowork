@@ -50,6 +50,18 @@ through the minified bundle on a `windows-latest` runner.
 recreates `dist/` on every run, so the file is transient by construction. It is
 generated on demand and attached to GitHub releases.
 
+## package-release.mjs
+
+Builds everything a release ships into `release/` (gitignored):
+
+```bash
+node tools/package-release.mjs --version v1.2.3
+```
+
+It compiles and minifies the examples, adds a `.bat` for each, zips them with the
+minified launcher, and runs the examples that need no window or input. It needs
+`cscript.exe`; under Wine, set `JSW_CSCRIPT="wine cscript.exe"`.
+
 ## test-wine.sh
 
 Runs the test suites on Linux, using Microsoft's own `cscript.exe` (JScript 5.7)

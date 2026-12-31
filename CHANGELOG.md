@@ -6,12 +6,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and versions follow [semver](https://semver.org/) as `vMAJOR.MINOR.PATCH` git
 tags. Releasing means promoting `Unreleased` to a `## [X.Y.Z] - YYYY-MM-DD`
 heading and pushing the matching tag; `.github/workflows/release.yml` then
-builds, tests, and publishes `launcher.js`, `launcher.min.js` and
-`launcher.bat` as release assets, using that section as the release notes. The
+builds, tests, and publishes a zip (library and compiled examples),
+`launcher.min.js` and `launcher.js` as release assets, using that section as the release notes. The
 undated sections below predate the first tagged release and are reconstructed
 from the git history.
 
 ## [Unreleased]
+
+## [1.0.0] - 2026-12-31
+
+First tagged release. Download `jscriptowork-v1.0.0.zip` for the library and
+ready-to-run examples, `launcher.min.js` for the library alone, or `launcher.js`
+for the same library in readable form.
 
 ### Fixed
 
@@ -40,6 +46,11 @@ from the git history.
 
 ### Added
 
+- Releases now include a zip with the minified launcher and every example,
+  compiled, minified and with a `.bat` to double-click
+  (`tools/package-release.mjs`). The release workflow can also be started by hand
+  as a dry run that publishes nothing.
+- minimist's licence notice, in `libs/minimist.js`, `LICENSE` and the bundles.
 - `tools/test-wine.sh` — runs the test suites on Linux with Microsoft's
   `cscript.exe` under Wine.
 - `bin/tests/test-office.js` — an **opt-in** suite for the Office COM wrappers
