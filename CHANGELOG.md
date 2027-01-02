@@ -13,6 +13,12 @@ from the git history.
 
 ## [Unreleased]
 
+### Fixed
+
+- `examples/share-folder.js`: uploads taking longer than about 30 seconds failed
+  with "The operation timed out". The time limits are now much longer, and a
+  failed upload says how long it took and how to check whether the site is up.
+
 ## [1.2.0] - 2026-12-31
 
 ### Added
