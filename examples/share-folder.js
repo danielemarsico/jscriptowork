@@ -57,6 +57,9 @@ var FILE_FIELD   = "fileToUpload";
 var EXPIRES_IN   = "72h";                   // 1h, 12h, 24h or 72h
 var FORM_FIELDS  = { reqtype: "fileupload", time: EXPIRES_IN };
 var USER_AGENT   = "jscriptowork/1.0 (+https://github.com/danielemarsico/jscriptowork)";
+// Milliseconds to find the host, connect, send and wait for the answer. Windows'
+// own limits are too short for a big zip on a slow connection.
+var TIMEOUTS     = { resolve: 30000, connect: 60000, send: 1800000, receive: 300000 };
 var MAX_MEGABYTES = 100;                    // refuse anything sillier than this
 
 // ---------------------------------------------------------------------------
@@ -339,6 +342,7 @@ function upload_file(url, path, fileField, fields) {
 
         var request = new ActiveXObject("MSXML2.ServerXMLHTTP.6.0");
         request.open("POST", url, false);
+        request.setTimeouts(TIMEOUTS.resolve, TIMEOUTS.connect, TIMEOUTS.send, TIMEOUTS.receive);
         request.setRequestHeader("Content-Type", "multipart/form-data; boundary=" + boundary);
         request.setRequestHeader("User-Agent", USER_AGENT);
         request.send(body.Read());
@@ -438,13 +442,17 @@ if (answer.toLowerCase() !== "yes") {
     WScript.Quit(0);
 }
 
-log("Uploading " + human_size(zipSize) + "...");
+log("Uploading " + human_size(zipSize) + "... (this can take minutes)");
+var uploadStart = (new Date()).getTime();
 
 var response;
 try {
     response = upload_file(UPLOAD_URL, zipPath, FILE_FIELD, FORM_FIELDS);
 } catch (e) {
-    log("Upload failed: " + e.message);
+    log("Upload failed after " + Math.round(((new Date()).getTime() - uploadStart) / 1000) +
+        " seconds: " + e.message.trim());
+    log("Check that https://litterbox.catbox.moe opens in a browser. If it does not,");
+    log("the site is down or blocked on this network.");
     delete_file(zipPath);
     WScript.Quit(1);
 }
